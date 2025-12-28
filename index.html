@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HeartHealer AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #0f2027, #203a43);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+}
+
+.app {
+  width: 95%;
+  max-width: 520px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(15px);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 45px rgba(0,0,0,0.5);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header h2 {
+  font-weight: 600;
+}
+
+.toggle {
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+.chat-box {
+  flex: 1;
+  overflow-y: auto;
+  margin: 15px 0;
+  padding-right: 5px;
+}
+
+.message {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 15px;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.user {
+  background: #ff8fab;
+  color: #000;
+  align-self: flex-end;
+  border-bottom-right-radius: 0;
+}
+
+.bot {
+  background: rgba(255,255,255,0.15);
+  align-self: flex-start;
+  border-bottom-left-radius: 0;
+}
+
+.input-area {
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  outline: none;
+}
+
+button {
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  background: #ff8fab;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.confession {
+  margin-top: 15px;
+  padding: 10px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 12px;
+  font-size: 0.85rem;
+  text-align: center;
+  opacity: 0.8;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/audio/2023/03/13/audio_0f4c0c5bb3.mp3" type="audio/mpeg">
+</audio>
+
+<div class="app">
+  <div class="header">
+    <h2>💔 HeartHealer AI</h2>
+    <div class="toggle" onclick="toggleMusic()">🎵</div>
+  </div>
+
+  <div class="chat-box" id="chatBox"></div>
+
+  <div class="input-area">
+    <input type="text" id="userInput" placeholder="Tell me what hurts..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <div class="confession">
+    💌 Your words stay here. No judgment. No saving to server.
+  </div>
+</div>
+
+<script>
+const chatBox = document.getElementById("chatBox");
+const input = document.getElementById("userInput");
+const music = document.getElementById("music");
+
+const replies = {
+  sad: [
+    "I know it hurts deeply. You’re allowed to feel this pain.",
+    "Your tears are proof that you loved honestly.",
+    "Even shattered hearts still beat."
+  ],
+  angry: [
+    "Anger is part of healing. Let it pass, don’t let it stay.",
+    "You deserved better, and it’s okay to feel upset.",
+    "Your pain matters."
+  ],
+  lonely: [
+    "You’re not alone here. I’m listening.",
+    "Even solitude can teach strength.",
+    "You matter more than you think."
+  ],
+  default: [
+    "I’m proud of you for speaking up.",
+    "Take a deep breath. You’re safe right now.",
+    "This moment will pass."
+  ]
+};
+
+function detectMood(text) {
+  text = text.toLowerCase();
+  if (text.includes("cry") || text.includes("sad") || text.includes("hurt")) return "sad";
+  if (text.includes("angry") || text.includes("hate")) return "angry";
+  if (text.includes("alone") || text.includes("lonely")) return "lonely";
+  return "default";
+}
+
+function speak(text) {
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.rate = 0.9;
+  speech.pitch = 1;
+  speechSynthesis.speak(speech);
+}
+
+function sendMessage() {
+  if (input.value.trim() === "") return;
+
+  const userMsg = document.createElement("div");
+  userMsg.className = "message user";
+  userMsg.innerText = input.value;
+  chatBox.appendChild(userMsg);
+
+  const mood = detectMood(input.value);
+  localStorage.setItem("lastMessage", input.value);
+
+  input.value = "";
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  setTimeout(() => {
+    const botMsg = document.createElement("div");
+    botMsg.className = "message bot";
+    const reply = replies[mood][Math.floor(Math.random() * replies[mood].length)];
+    botMsg.innerText = reply;
+    chatBox.appendChild(botMsg);
+    speak(reply);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }, 800);
+}
+
+function toggleMusic() {
+  if (music.paused) {
+    music.play();
+  } else {
+    music.pause();
+  }
+}
+
+// Initial message
+window.onload = () => {
+  const botMsg = document.createElement("div");
+  botMsg.className = "message bot";
+  botMsg.innerText = "Hey… you don’t have to pretend you’re okay here 🤍";
+  chatBox.appendChild(botMsg);
+};
+</script>
+
+</body>
+</html>
